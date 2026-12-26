@@ -1320,7 +1320,7 @@
 
         let bodyHtml = '';
         if (m.type === 'image') {
-          bodyHtml = `<div class="space-y-1"><img src="${m.image}" alt="" class="rounded-xl max-w-[300px] max-h-[320px] object-cover block">${m.text ? `<div class="text-[13px] leading-snug px-1 pt-0.5 whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>` : ''}</div>`;
+          bodyHtml = `<div class="space-y-1"><img src="${m.image}" alt="" class="rounded-xl max-w-[300px] max-h-[320px] object-cover block">${m.text ? `<div class="text-[15px] leading-snug px-1 pt-0.5 whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>` : ''}</div>`;
         } else if (m.type === 'file') {
           bodyHtml = renderFileBubbleHtml(m);
         } else if (m.type === 'link') {
@@ -1346,7 +1346,7 @@
         } else if (m.type === 'sticker') {
           bodyHtml = `<div class="text-5xl leading-none py-1 select-none">${escapeHtml(m.text)}</div>`;
         } else {
-          bodyHtml = `<div class="text-[13px] leading-snug whitespace-pre-wrap break-words">${linkifyText(m.text)}</div>`;
+          bodyHtml = `<div class="text-[15px] leading-snug whitespace-pre-wrap break-words">${linkifyText(m.text)}</div>`;
         }
 
         const isSticker = m.type === 'sticker';
@@ -1401,7 +1401,7 @@
             <div class="flex items-end gap-2 max-w-[78%] ${isMe ? 'flex-row-reverse' : 'flex-row'}">
               ${!isMe ? (showAvatar ? `<div class="shrink-0 mb-0.5">${avatarHtml(sender,'w-8 h-8','text-xs')}</div>` : '<div class="w-8 shrink-0"></div>') : ''}
               <div class="relative ${isSticker ? 'px-1' : (isMe ? 'bubble-me rounded-xl rounded-tr-sm' : 'bubble-other rounded-xl rounded-tl-sm')} ${isCard ? 'p-0' : isCall ? 'p-0 overflow-hidden' : (m.type==='image'?'p-1.5 pb-2':'px-3 py-2')}">
-                ${showName && !isCall && !isCard ? `<div class="text-[11px] font-semibold mb-0.5 text-slate-500">${escapeHtml(getDisplayName(m.senderId))}</div>` : ''}
+                ${showName && !isCall && !isCard ? `<div class="text-[12px] font-semibold mb-0.5 text-slate-500">${escapeHtml(getDisplayName(m.senderId))}</div>` : ''}
                 ${replyHtml}
                 ${bodyHtml}
                 ${(!isSticker && !isCall && !isCard) ? `<div class="text-[10px] text-slate-400 mt-1 text-left leading-none">${escapeHtml(m.time||'')}</div>` : ''}
