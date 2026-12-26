@@ -1574,7 +1574,7 @@
           bodyHtml = `
             <div class="space-y-1 relative">
               <img src="${m.image}" alt="" class="rounded-xl max-w-[215px] max-h-[260px] object-cover bg-slate-100 block">
-              ${m.text ? `<div class="text-[13px] leading-snug text-zalo-text px-1 pt-0.5 whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>` : ''}
+              ${m.text ? `<div class="text-[15px] leading-snug text-zalo-text px-1 pt-0.5 whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>` : ''}
             </div>`;
         } else if (m.type === 'file') {
           bodyHtml = renderFileBubbleHtml(m);
@@ -1601,7 +1601,7 @@
         } else if (m.type === 'sticker') {
           bodyHtml = `<div class="text-5xl leading-none py-1 select-none">${escapeHtml(m.text)}</div>`;
         } else {
-          bodyHtml = `<div class="text-[13px] leading-snug text-zalo-text whitespace-pre-wrap break-words">${linkifyText(m.text)}</div>`;
+          bodyHtml = `<div class="text-[15px] leading-snug text-zalo-text whitespace-pre-wrap break-words">${linkifyText(m.text)}</div>`;
         }
 
         const isSticker = m.type === 'sticker';
@@ -1664,7 +1664,7 @@
               ${!isMe ? (showAvatar ? `<div class="shrink-0 mb-0.5">${avatarHtml(sender, 'w-7 h-7', 'text-[11px]')}</div>` : '<div class="w-7 shrink-0"></div>') : ''}
               <div class="relative flex flex-col ${isMe ? 'items-end' : 'items-start'}">
                 <div class="relative ${isSticker ? 'px-1' : (isMe ? 'bubble-me rounded-2xl rounded-tr-sm' : 'bubble-other rounded-2xl rounded-tl-sm')} ${isCard ? 'p-0' : isCall ? 'p-0 overflow-hidden' : (m.type === 'image' ? 'p-1.5 pb-2' : 'px-3 py-2')}">
-                  ${showName && !isCall && !isCard ? `<div class="text-[11px] font-semibold mb-0.5 text-slate-500">${escapeHtml(getDisplayName(m.senderId))}</div>` : ''}
+                  ${showName && !isCall && !isCard ? `<div class="text-[12px] font-semibold mb-0.5 text-slate-500">${escapeHtml(getDisplayName(m.senderId))}</div>` : ''}
                   ${replyHtml}
                   ${bodyHtml}
                   ${(!isSticker && !isCall && !isCard) ? `<div class="text-[10px] text-slate-400 mt-1 text-left leading-none">${escapeHtml(m.time || '')}</div>` : ''}
