@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="apple-touch-icon" href="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail">
-  <link rel="icon" type="image/png" href="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail">
+  <link rel="apple-touch-icon" href="https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png">
+  <link rel="icon" type="image/png" href="https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Zalo">
@@ -13,7 +13,7 @@
   <script>
     (function () {
       var m = { name: 'Zalo', short_name: 'Zalo', display: 'standalone', start_url: location.href.split('#')[0],
-        theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail', sizes: 'any', type: 'image/png' }] };
+        theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png', sizes: 'any', type: 'image/png' }] };
       if (!/^https?:/.test(location.protocol)) return;
       var l = document.createElement('link'); l.rel = 'manifest';
       l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
@@ -550,6 +550,8 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu (ít nhất 6 ký tự)</label>
           <input type="password" id="auth-password-input" name="password" autocomplete="current-password" placeholder="••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') submitAuthForm()">
         </div>
+        <div class="text-right"><button type="button" id="auth-forgot-btn" onclick="submitPasswordReset()" class="text-xs font-semibold text-zalo-blue py-1">Quên mật khẩu?</button></div>
+        <div id="auth-info-msg" aria-live="polite" class="hidden text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></div>
         <div id="auth-error-msg" class="hidden text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
         <button type="button" id="auth-submit-btn" onclick="submitAuthForm()" class="w-full py-2.5 text-xs font-semibold bg-zalo-blue hover:bg-zalo-dark text-white rounded-xl transition">
           Đăng nhập
@@ -2937,6 +2939,31 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       header.appendChild(box);
     })();
   </script>
+  <script>
+    function submitPasswordReset() {
+      var email = document.getElementById('auth-email-input').value.trim();
+      if (typeof window.handlePasswordReset === 'function') return window.handlePasswordReset(email);
+      showAuthNotLoaded();
+    }
+    function showAuthNotLoaded() {
+      var box = document.getElementById('auth-error-msg');
+      box.textContent = 'Chưa tải được phần đăng nhập. Kiểm tra mạng, đóng hẳn app rồi mở lại.';
+      box.classList.remove('hidden');
+    }
+    (function () {
+      var tab = window.switchAuthTab;
+      window.switchAuthTab = function (mode) {
+        tab(mode);
+        document.getElementById('auth-forgot-btn').parentElement.classList.toggle('hidden', mode !== 'login');
+        document.getElementById('auth-info-msg').classList.add('hidden');
+      };
+      var submit = window.submitAuthForm;
+      window.submitAuthForm = function () {
+        if (typeof window.handleEmailAuth !== 'function') return showAuthNotLoaded();
+        submit();
+      };
+    })();
+  </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -2950,6 +2977,8 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       onAuthStateChanged,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      inMemoryPersistence,
       GoogleAuthProvider,
       signInWithPopup,
       signOut
@@ -3018,13 +3047,22 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
 
     function formatAuthError(err) {
       const code = err?.code || '';
+      const known = {
+        'fic/timeout': 'Máy chủ không phản hồi sau 20 giây. Kiểm tra mạng, đóng hẳn app rồi mở lại.',
+        'auth/invalid-credential': 'Sai email hoặc mật khẩu. Nếu trước giờ bạn đăng nhập bằng Google, hãy bấm Quên mật khẩu để tạo mật khẩu.',
+        'auth/invalid-email': 'Email không đúng định dạng.',
+        'auth/email-already-in-use': 'Email này đã có tài khoản. Chuyển sang Đăng nhập, hoặc bấm Quên mật khẩu.',
+        'auth/network-request-failed': 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+        'auth/too-many-requests': 'Thử quá nhiều lần. Đợi một lúc rồi thử lại.'
+      };
+      if (known[code]) return known[code] + ' (' + code + ')';
       if (code === 'auth/operation-not-allowed') {
         return 'Lỗi auth/operation-not-allowed: Phương thức đăng nhập này đang bị tắt trên dự án lưu trữ hiện tại. Nếu bạn đang dùng bản preview, hãy bật Email/Password và Google trong Authentication > Sign-in method (hoặc dán cấu hình dự án riêng ở mục bên dưới).';
       }
       if (code === 'auth/popup-blocked' || code === 'auth/unauthorized-domain') {
         return 'Trình duyệt chặn popup hoặc domain chưa được cấp quyền đăng nhập Google. Hãy mở trực tiếp trang trên domain đã cấu hình (như GitHub Pages).';
       }
-      return err?.message || 'Không thể xác thực tài khoản.';
+      return (err?.message || 'Không thể xác thực tài khoản.') + (code ? ' (' + code + ')' : '');
     }
 
     if (firebaseConfig) {
@@ -3032,7 +3070,7 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       // Web app trên màn hình chính: không nạp sẵn iframe popup, vì nó có thể treo mọi thao tác đăng nhập
       const isStandalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
       const auth = isStandalone
-        ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
+        ? initializeAuth(app, { persistence: [browserLocalPersistence, inMemoryPersistence] })
         : getAuth(app);
       const db = getFirestore(app);
 
@@ -3191,6 +3229,31 @@ let isApplyingCloudRooms = false;
         }
       }
 
+      function withTimeout(promise) {
+        return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject({ code: 'fic/timeout' }), 20000))]);
+      }
+
+      window.handlePasswordReset = async (email) => {
+        const errBox = document.getElementById('auth-error-msg');
+        const infoBox = document.getElementById('auth-info-msg');
+        errBox.classList.add('hidden');
+        infoBox.classList.add('hidden');
+        if (!email) {
+          errBox.textContent = 'Hãy nhập email vào ô Email trước, rồi bấm Quên mật khẩu.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        try {
+          auth.languageCode = 'vi';
+          await withTimeout(sendPasswordResetEmail(auth, email));
+          infoBox.textContent = 'Nếu email này đã có tài khoản, thư đặt lại mật khẩu đã được gửi. Hãy xem cả mục Thư rác, đặt mật khẩu mới rồi quay lại đây đăng nhập.';
+          infoBox.classList.remove('hidden');
+        } catch (err) {
+          errBox.textContent = formatAuthError(err);
+          errBox.classList.remove('hidden');
+        }
+      };
+
       window.handleEmailAuth = async (mode, email, password) => {
         const errBox = document.getElementById('auth-error-msg');
         errBox.classList.add('hidden');
@@ -3201,10 +3264,10 @@ let isApplyingCloudRooms = false;
         }
         try {
           if (mode === 'register') {
-            await createUserWithEmailAndPassword(auth, email, password);
+            await withTimeout(createUserWithEmailAndPassword(auth, email, password));
             showToast('Tạo tài khoản thành công!');
           } else {
-            await signInWithEmailAndPassword(auth, email, password);
+            await withTimeout(signInWithEmailAndPassword(auth, email, password));
             showToast('Đăng nhập thành công!');
           }
           closeModal('modal-auth');
