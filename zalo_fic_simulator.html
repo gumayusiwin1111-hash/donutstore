@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="apple-touch-icon" href="https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
   <link rel="icon" type="image/png" href="https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -179,7 +179,16 @@
     #messages-container .bubble-other { background: #fff; border: 1px solid #dadde1; border-radius: 12px !important; box-shadow: none; }
 
     /* ===== Đầu trang kiểu iPhone ===== */
-    #status-bar { display: none !important; }
+    /* Máy tính: khung mô phỏng iPhone. Điện thoại/iPad: ẩn thanh giờ giả, app lấp đầy màn hình */
+    #fic-island, .fic-status-icons { display: none; }
+    @media (pointer: coarse), (max-width: 640px) { #status-bar { display: none !important; } }
+    @media (pointer: fine) and (min-width: 641px) {
+      #phone-frame { width: 430px !important; max-width: none !important; height: min(932px, calc(100vh - 32px)) !important; max-height: none !important; border: 9px solid #1c1c1e; border-radius: 58px !important; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+      #status-bar { height: 50px; padding: 0 28px; font-size: 16px; }
+      #status-bar > div { display: none; }
+      #status-bar .fic-status-icons { display: block; width: 70px; height: 13px; fill: currentColor; }
+      #fic-island { display: block; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 122px; height: 34px; border-radius: 20px; background: #000; z-index: 40; pointer-events: none; }
+    }
     .zalo-header-grad { background: linear-gradient(90deg, #0085FF 0%, #0098FC 55%, #05ADF4 100%); }
     #view-list > .zalo-header-grad { padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 14px; gap: 14px; }
     #view-room > .zalo-header-grad { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); padding-bottom: 10px; }
@@ -223,7 +232,10 @@
         <i class="fa-solid fa-wifi text-[10px]"></i>
         <i class="fa-solid fa-battery-three-quarters text-[14px]"></i>
       </div>
+      <svg class="fic-status-icons" viewBox="0 0 70 13" aria-hidden="true"><rect y="8" width="3.5" height="5" rx="1"/><rect x="5" y="5.5" width="3.5" height="7.5" rx="1"/><rect x="10" y="3" width="3.5" height="10" rx="1"/><rect x="15" width="3.5" height="13" rx="1"/><path d="M31 13l-2.8-3.3q2.8-2.2 5.6 0zM26 7q5-4.4 10 0l-1.7 2q-3.3-2.7-6.6 0zM22.5 3q8.500-6.4 17 0l-1.700 2Q31 0 24.200 5z"/><rect x="43.5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="45.5" y="2.5" width="17" height="8" rx="2"/><path d="M68 4.5q3 2 0 4z" opacity=".5"/></svg>
     </div>
+
+        <div id="fic-island" aria-hidden="true"></div>
 
     <!-- =============================
          VIEW 1: CHAT LIST (INBOX)
