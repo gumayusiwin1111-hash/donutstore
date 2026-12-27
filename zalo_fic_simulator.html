@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="apple-touch-icon" href="https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=w2">
-  <link rel="icon" type="image/png" href="https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=w2">
+  <link rel="apple-touch-icon" href="https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp">
+  <link rel="icon" type="image/png" href="https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Zalo">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0091FF">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#0096FC">
   <script>
     (function () {
       var m = { name: 'Zalo', short_name: 'Zalo', display: 'standalone', start_url: location.href.split('#')[0],
-        theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=w2', sizes: 'any', type: 'image/png' }] };
+        theme_color: '#0096FC', background_color: '#ffffff', icons: [{ src: 'https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp', sizes: 'any', type: 'image/png' }] };
       if (!/^https?:/.test(location.protocol)) return;
       var l = document.createElement('link'); l.rel = 'manifest';
       l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
@@ -195,6 +195,11 @@
     #messages-container .bubble-me, #messages-container .bubble-other { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
     /* Màn hình cảm ứng: ẩn bút cạnh tên, bấm vào tên để sửa */
     @media (hover: none), (pointer: coarse) { .alias-pen { display: none !important; } }
+
+    /* Web app: thanh giờ đặc cùng màu đầu trang, trang bắt đầu bên dưới (tránh lớp kính mờ của iOS) */
+    @media (display-mode: standalone) {
+      html, body { background: #0096FC !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
