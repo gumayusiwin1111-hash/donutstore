@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="apple-touch-icon" href="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail">
-  <link rel="icon" type="image/png" href="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail">
+  <link rel="apple-touch-icon" href="https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png">
+  <link rel="icon" type="image/png" href="https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Zalo PC">
@@ -13,7 +13,7 @@
   <script>
     (function () {
       var m = { name: 'Zalo PC', short_name: 'Zalo PC', display: 'standalone', start_url: location.href.split('#')[0],
-        theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail', sizes: 'any', type: 'image/png' }] };
+        theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png', sizes: 'any', type: 'image/png' }] };
       if (!/^https?:/.test(location.protocol)) return;
       var l = document.createElement('link'); l.rel = 'manifest';
       l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
@@ -155,6 +155,22 @@
       #chat-main > header button { padding: 6px; }
       #fic-back { display: block; flex-shrink: 0; }
     }
+
+    /* ===== Khung tin nhắn rộng hơn: nút sửa/xóa nổi phía trên, không chiếm chỗ ===== */
+    #messages-container .msg-row > .flex.items-end { position: relative; max-width: 88% !important; }
+    #messages-container .msg-row .msg-actions.shrink-0 { position: absolute; bottom: calc(100% - 10px); z-index: 25; white-space: nowrap; }
+    #messages-container .msg-row > .flex-row > .msg-actions.shrink-0 { left: 36px; }
+    #messages-container .msg-row > .flex-row-reverse > .msg-actions.shrink-0 { right: 0; }
+    #messages-container .bubble-me { background: #e5f2ff; border: 0; border-radius: 6px !important; box-shadow: 0 1px 2px rgba(0,0,0,.16); }
+    #messages-container .bubble-other { background: #fff; border: 0; border-radius: 6px !important; box-shadow: 0 1px 2px rgba(0,0,0,.16); }
+
+    /* ===== Tin dài luôn nằm trong khung, không lấn sang cột avatar ===== */
+    #messages-container { overflow-x: hidden; }
+    #messages-container .msg-row > .flex.items-end { max-width: min(88%, calc(100% - 52px)) !important; min-width: 0; }
+    #messages-container .msg-row > .flex.items-end > .relative { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+    #messages-container .bubble-me, #messages-container .bubble-other { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    /* Màn hình cảm ứng: ẩn bút cạnh tên, bấm vào tên để sửa */
+    @media (hover: none), (pointer: coarse) { .alias-pen { display: none !important; } }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col">
@@ -464,6 +480,8 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu (ít nhất 6 ký tự)</label>
           <input type="password" id="auth-password-input" name="password" autocomplete="current-password" placeholder="••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue" onkeydown="if(event.key==='Enter') submitAuthForm()">
         </div>
+        <div class="text-right"><button type="button" id="auth-forgot-btn" onclick="submitPasswordReset()" class="text-xs font-semibold text-zalo-blue py-1">Quên mật khẩu?</button></div>
+        <div id="auth-info-msg" aria-live="polite" class="hidden text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></div>
         <div id="auth-error-msg" class="hidden text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
         <button type="button" id="auth-submit-btn" onclick="submitAuthForm()" class="w-full py-2.5 text-xs font-semibold bg-zalo-blue hover:bg-zalo-dark text-white rounded-xl transition">
           Đăng nhập
@@ -561,6 +579,18 @@
         <button onclick="closeModal('modal-room-settings')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto thin-scroll">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>Cỡ chữ đoạn chat</span>
+            <button type="button" class="text-zalo-blue" onclick="setChatFontScale(100)">Đặt lại</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" aria-label="Giảm cỡ chữ" onclick="setChatFontScale(chatFontScale - 10)" class="w-9 h-9 shrink-0 rounded-lg bg-white border border-slate-200 text-xs font-bold">A−</button>
+            <input type="range" id="room-font-range" min="80" max="180" step="10" value="100" aria-label="Cỡ chữ đoạn chat" oninput="setChatFontScale(this.value)" class="flex-1 min-w-0">
+            <button type="button" aria-label="Tăng cỡ chữ" onclick="setChatFontScale(chatFontScale + 10)" class="w-9 h-9 shrink-0 rounded-lg bg-white border border-slate-200 text-base font-bold">A+</button>
+            <span id="room-font-label" class="text-[11px] text-slate-500 w-9 text-right">100%</span>
+          </div>
+        </div>
         <div id="room-settings-group-only" class="space-y-4">
           <div class="flex flex-col items-center gap-2">
             <div id="room-settings-avatar-preview" class="w-16 h-16 rounded-full overflow-hidden ring-2 ring-zalo-light flex items-center justify-center bg-zalo-blue text-white font-bold text-xl">G</div>
@@ -2168,36 +2198,38 @@
     })();
   </script>
   <script>
+    function submitPasswordReset() {
+      var email = document.getElementById('auth-email-input').value.trim();
+      if (typeof window.handlePasswordReset === 'function') return window.handlePasswordReset(email);
+      showAuthNotLoaded();
+    }
+    function showAuthNotLoaded() {
+      var box = document.getElementById('auth-error-msg');
+      box.textContent = 'Chưa tải được phần đăng nhập. Kiểm tra mạng, đóng hẳn app rồi mở lại.';
+      box.classList.remove('hidden');
+    }
     (function () {
-      var name = document.getElementById('room-header-name');
-      var header = name.closest('header, .zalo-header-grad') || name.parentElement.parentElement;
-      var btn = document.createElement('button');
-      btn.type = 'button'; btn.textContent = 'Aa';
-      btn.setAttribute('aria-label', 'Chỉnh cỡ chữ'); btn.setAttribute('aria-expanded', 'false');
-      btn.style.cssText = 'flex-shrink:0;padding:4px 6px;font-weight:700;font-size:15px';
-      var box = document.createElement('div');
-      box.hidden = true;
-      box.style.cssText = 'position:absolute;right:8px;top:100%;margin-top:4px;z-index:30;display:none;align-items:center;gap:8px;background:#fff;color:#081C36;border:1px solid #e2e8f0;border-radius:999px;padding:6px 8px;box-shadow:0 6px 18px rgba(8,28,54,.2)';
-      function make(text, label, run) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label);
-        b.style.cssText = 'min-width:36px;height:36px;border-radius:999px;background:#f1f5f9;font-size:14px;font-weight:700';
-        b.onclick = function () { run(); };
-        box.appendChild(b); return b;
-      }
-      make('A−', 'Giảm cỡ chữ', function () { setChatFontScale(chatFontScale - 10); });
-      var value = make('100%', 'Đặt lại cỡ chữ', function () { setChatFontScale(100); });
-      value.style.minWidth = '56px';
-      make('A+', 'Tăng cỡ chữ', function () { setChatFontScale(chatFontScale + 10); });
+      var tab = window.switchAuthTab;
+      window.switchAuthTab = function (mode) {
+        tab(mode);
+        document.getElementById('auth-forgot-btn').parentElement.classList.toggle('hidden', mode !== 'login');
+        document.getElementById('auth-info-msg').classList.add('hidden');
+      };
+      var submit = window.submitAuthForm;
+      window.submitAuthForm = function () {
+        if (typeof window.handleEmailAuth !== 'function') return showAuthNotLoaded();
+        submit();
+      };
+    })();
+  </script>
+  <script>
+    (function () {
       var apply = window.setChatFontScale;
-      window.setChatFontScale = function (v) { apply(v); value.textContent = chatFontScale + '%'; };
-      function show(open) { box.hidden = !open; box.style.display = open ? 'flex' : 'none'; btn.setAttribute('aria-expanded', String(open)); }
-      btn.onclick = function (e) { e.stopPropagation(); show(box.hidden); };
-      document.addEventListener('click', function (e) { if (!box.contains(e.target)) show(false); });
-      if (getComputedStyle(header).position === 'static') header.style.position = 'relative';
-      var last = header.lastElementChild;
-      if (last && last !== name.parentElement) last.prepend(btn); else header.appendChild(btn);
-      header.appendChild(box);
+      window.setChatFontScale = function (v) {
+        apply(v);
+        document.getElementById('room-font-range').value = chatFontScale;
+        document.getElementById('room-font-label').textContent = chatFontScale + '%';
+      };
     })();
   </script>
   <script type="module">
@@ -2213,6 +2245,8 @@
       onAuthStateChanged,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      inMemoryPersistence,
       GoogleAuthProvider,
       signInWithPopup,
       signOut
@@ -2278,13 +2312,22 @@
 
     function formatAuthError(err) {
       const code = err?.code || '';
+      const known = {
+        'fic/timeout': 'Máy chủ không phản hồi sau 20 giây. Kiểm tra mạng, đóng hẳn app rồi mở lại.',
+        'auth/invalid-credential': 'Sai email hoặc mật khẩu. Nếu trước giờ bạn đăng nhập bằng Google, hãy bấm Quên mật khẩu để tạo mật khẩu.',
+        'auth/invalid-email': 'Email không đúng định dạng.',
+        'auth/email-already-in-use': 'Email này đã có tài khoản. Chuyển sang Đăng nhập, hoặc bấm Quên mật khẩu.',
+        'auth/network-request-failed': 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+        'auth/too-many-requests': 'Thử quá nhiều lần. Đợi một lúc rồi thử lại.'
+      };
+      if (known[code]) return known[code] + ' (' + code + ')';
       if (code === 'auth/operation-not-allowed') {
         return 'Lỗi auth/operation-not-allowed: Phương thức đăng nhập này đang bị tắt trên dự án Firebase. Hãy bật Email/Password và Google trong Authentication > Sign-in method.';
       }
       if (code === 'auth/popup-blocked' || code === 'auth/unauthorized-domain') {
         return 'Trình duyệt chặn popup hoặc domain chưa được cấp quyền. Hãy thêm <username>.github.io vào Authorized domains trên Firebase.';
       }
-      return err?.message || 'Không thể xác thực tài khoản.';
+      return (err?.message || 'Không thể xác thực tài khoản.') + (code ? ' (' + code + ')' : '');
     }
 
     if (firebaseConfig) {
@@ -2292,7 +2335,7 @@
       // Web app trên màn hình chính: không nạp sẵn iframe popup, vì nó có thể treo mọi thao tác đăng nhập
       const isStandalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
       const auth = isStandalone
-        ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
+        ? initializeAuth(app, { persistence: [browserLocalPersistence, inMemoryPersistence] })
         : getAuth(app);
       const db = getFirestore(app);
 
@@ -2435,6 +2478,31 @@ let isApplyingCloudRooms = false;
         }
       }
 
+      function withTimeout(promise) {
+        return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject({ code: 'fic/timeout' }), 20000))]);
+      }
+
+      window.handlePasswordReset = async (email) => {
+        const errBox = document.getElementById('auth-error-msg');
+        const infoBox = document.getElementById('auth-info-msg');
+        errBox.classList.add('hidden');
+        infoBox.classList.add('hidden');
+        if (!email) {
+          errBox.textContent = 'Hãy nhập email vào ô Email trước, rồi bấm Quên mật khẩu.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        try {
+          auth.languageCode = 'vi';
+          await withTimeout(sendPasswordResetEmail(auth, email));
+          infoBox.textContent = 'Nếu email này đã có tài khoản, thư đặt lại mật khẩu đã được gửi. Hãy xem cả mục Thư rác, đặt mật khẩu mới rồi quay lại đây đăng nhập.';
+          infoBox.classList.remove('hidden');
+        } catch (err) {
+          errBox.textContent = formatAuthError(err);
+          errBox.classList.remove('hidden');
+        }
+      };
+
       window.handleEmailAuth = async (mode, email, password) => {
         const errBox = document.getElementById('auth-error-msg');
         errBox.classList.add('hidden');
@@ -2445,10 +2513,10 @@ let isApplyingCloudRooms = false;
         }
         try {
           if (mode === 'register') {
-            await createUserWithEmailAndPassword(auth, email, password);
+            await withTimeout(createUserWithEmailAndPassword(auth, email, password));
             showToast('Tạo tài khoản thành công!');
           } else {
-            await signInWithEmailAndPassword(auth, email, password);
+            await withTimeout(signInWithEmailAndPassword(auth, email, password));
             showToast('Đăng nhập thành công!');
           }
           closeModal('modal-auth');
