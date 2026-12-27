@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="apple-touch-icon" href="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail">
-  <link rel="icon" type="image/png" href="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail">
+  <link rel="apple-touch-icon" href="https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png">
+  <link rel="icon" type="image/png" href="https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Zalo">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0091FF">
   <script>
     (function () {
       var m = { name: 'Zalo', short_name: 'Zalo', display: 'standalone', start_url: location.href.split('#')[0],
-        theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Icon_of_Zalo.svg/3840px-Icon_of_Zalo.svg.png?utm_source=vi.wikipedia.org&utm_campaign=index&utm_content=thumbnail', sizes: 'any', type: 'image/png' }] };
+        theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png', sizes: 'any', type: 'image/png' }] };
       if (!/^https?:/.test(location.protocol)) return;
       var l = document.createElement('link'); l.rel = 'manifest';
       l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
@@ -169,6 +169,32 @@
     @media (pointer: coarse) and (min-width: 1024px) {
       #studio-panel { height: 100% !important; max-height: none !important; border-radius: 0; }
     }
+
+    /* ===== Khung tin nhắn rộng hơn: nút sửa/xóa nổi phía trên, không chiếm chỗ ===== */
+    #messages-container .msg-row > .flex.items-end { position: relative; max-width: 90% !important; }
+    #messages-container .msg-row .msg-actions.shrink-0 { position: absolute; bottom: calc(100% - 10px); z-index: 25; white-space: nowrap; }
+    #messages-container .msg-row > .flex-row > .msg-actions.shrink-0 { left: 36px; }
+    #messages-container .msg-row > .flex-row-reverse > .msg-actions.shrink-0 { right: 0; }
+    #messages-container .bubble-me { background: #d0f0fd; border: 1px solid #b9d3df; border-radius: 12px !important; box-shadow: none; }
+    #messages-container .bubble-other { background: #fff; border: 1px solid #dadde1; border-radius: 12px !important; box-shadow: none; }
+
+    /* ===== Đầu trang kiểu iPhone ===== */
+    #status-bar { display: none !important; }
+    .zalo-header-grad { background: linear-gradient(90deg, #0085FF 0%, #0098FC 55%, #05ADF4 100%); }
+    #view-list > .zalo-header-grad { padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 14px; gap: 14px; }
+    #view-room > .zalo-header-grad { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); padding-bottom: 10px; }
+    #search-input { min-width: 0; font-weight: 300; font-size: 17px !important; letter-spacing: .01em; }
+    #phone-frame { padding-top: 0 !important; }
+    #toast { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+    @media (display-mode: standalone) { body { position: fixed; inset: 0; height: auto; } }
+
+    /* ===== Tin dài luôn nằm trong khung, không lấn sang cột avatar ===== */
+    #messages-container { overflow-x: hidden; }
+    #messages-container .msg-row > .flex.items-end { max-width: min(90%, calc(100% - 44px)) !important; min-width: 0; }
+    #messages-container .msg-row > .flex.items-end > .relative { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+    #messages-container .bubble-me, #messages-container .bubble-other { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    /* Màn hình cảm ứng: ẩn bút cạnh tên, bấm vào tên để sửa */
+    @media (hover: none), (pointer: coarse) { .alias-pen { display: none !important; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
@@ -200,13 +226,13 @@
     <div id="view-list" class="flex-1 flex flex-col min-h-0 bg-white">
       <!-- Top Zalo Search Header -->
       <div class="zalo-header-grad px-3.5 py-2.5 flex items-center gap-2.5 shrink-0">
-        <i class="fa-solid fa-magnifying-glass text-white text-[17px]"></i>
-        <input id="search-input" type="text" name="chat-search" autocomplete="off" readonly onpointerdown="this.readOnly=false" onfocus="this.readOnly=false" onblur="this.readOnly=true" placeholder="Tìm bạn bè, tin nhắn..." oninput="renderChatList()" class="bg-transparent text-white placeholder-white/85 text-[15px] flex-1 outline-none font-normal">
+        <span class="text-white shrink-0"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg></span>
+        <input id="search-input" type="text" name="chat-search" autocomplete="off" readonly onpointerdown="this.readOnly=false" onfocus="this.readOnly=false" onblur="this.readOnly=true" placeholder="Tìm kiếm" oninput="renderChatList()" class="bg-transparent text-white placeholder-white/85 text-[15px] flex-1 outline-none font-normal">
         <button onclick="showToast('Quét mã QR (trang trí)')" title="Quét mã QR" class="text-white hover:bg-white/15 p-1.5 rounded-full transition">
-          <i class="fa-solid fa-qrcode text-[17px]"></i>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/><path d="M7 7h3v3H7zM14 7h3v3h-3zM7 14h3v3H7zM14 14h.01M17 17h.01M17 14h.01M14 17h.01"/></svg>
         </button>
         <button onclick="openNewRoomModal('group')" title="Tạo nhóm chat mới" class="text-white hover:bg-white/15 p-1.5 rounded-full transition">
-          <i class="fa-solid fa-plus text-[19px]"></i>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
         </button>
       </div>
 
@@ -653,6 +679,18 @@
         <button onclick="closeModal('modal-room-settings')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto thin-scroll">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>Cỡ chữ đoạn chat</span>
+            <button type="button" class="text-zalo-blue" onclick="setChatFontScale(100)">Đặt lại</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" aria-label="Giảm cỡ chữ" onclick="setChatFontScale(chatFontScale - 10)" class="w-9 h-9 shrink-0 rounded-lg bg-white border border-slate-200 text-xs font-bold">A−</button>
+            <input type="range" id="room-font-range" min="80" max="180" step="10" value="100" aria-label="Cỡ chữ đoạn chat" oninput="setChatFontScale(this.value)" class="flex-1 min-w-0">
+            <button type="button" aria-label="Tăng cỡ chữ" onclick="setChatFontScale(chatFontScale + 10)" class="w-9 h-9 shrink-0 rounded-lg bg-white border border-slate-200 text-base font-bold">A+</button>
+            <span id="room-font-label" class="text-[11px] text-slate-500 w-9 text-right">100%</span>
+          </div>
+        </div>
         <div id="room-settings-group-only" class="space-y-4">
           <div class="flex flex-col items-center gap-2">
             <div id="room-settings-avatar-preview" class="w-16 h-16 rounded-full overflow-hidden ring-2 ring-zalo-light flex items-center justify-center bg-zalo-blue text-white font-bold text-xl">G</div>
@@ -2907,39 +2945,6 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
     }
   </script>
   <script>
-    (function () {
-      var name = document.getElementById('room-header-name');
-      var header = name.closest('header, .zalo-header-grad') || name.parentElement.parentElement;
-      var btn = document.createElement('button');
-      btn.type = 'button'; btn.textContent = 'Aa';
-      btn.setAttribute('aria-label', 'Chỉnh cỡ chữ'); btn.setAttribute('aria-expanded', 'false');
-      btn.style.cssText = 'flex-shrink:0;padding:4px 6px;font-weight:700;font-size:15px';
-      var box = document.createElement('div');
-      box.hidden = true;
-      box.style.cssText = 'position:absolute;right:8px;top:100%;margin-top:4px;z-index:30;display:none;align-items:center;gap:8px;background:#fff;color:#081C36;border:1px solid #e2e8f0;border-radius:999px;padding:6px 8px;box-shadow:0 6px 18px rgba(8,28,54,.2)';
-      function make(text, label, run) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label);
-        b.style.cssText = 'min-width:36px;height:36px;border-radius:999px;background:#f1f5f9;font-size:14px;font-weight:700';
-        b.onclick = function () { run(); };
-        box.appendChild(b); return b;
-      }
-      make('A−', 'Giảm cỡ chữ', function () { setChatFontScale(chatFontScale - 10); });
-      var value = make('100%', 'Đặt lại cỡ chữ', function () { setChatFontScale(100); });
-      value.style.minWidth = '56px';
-      make('A+', 'Tăng cỡ chữ', function () { setChatFontScale(chatFontScale + 10); });
-      var apply = window.setChatFontScale;
-      window.setChatFontScale = function (v) { apply(v); value.textContent = chatFontScale + '%'; };
-      function show(open) { box.hidden = !open; box.style.display = open ? 'flex' : 'none'; btn.setAttribute('aria-expanded', String(open)); }
-      btn.onclick = function (e) { e.stopPropagation(); show(box.hidden); };
-      document.addEventListener('click', function (e) { if (!box.contains(e.target)) show(false); });
-      if (getComputedStyle(header).position === 'static') header.style.position = 'relative';
-      var last = header.lastElementChild;
-      if (last && last !== name.parentElement) last.prepend(btn); else header.appendChild(btn);
-      header.appendChild(box);
-    })();
-  </script>
-  <script>
     function submitPasswordReset() {
       var email = document.getElementById('auth-email-input').value.trim();
       if (typeof window.handlePasswordReset === 'function') return window.handlePasswordReset(email);
@@ -2961,6 +2966,16 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       window.submitAuthForm = function () {
         if (typeof window.handleEmailAuth !== 'function') return showAuthNotLoaded();
         submit();
+      };
+    })();
+  </script>
+  <script>
+    (function () {
+      var apply = window.setChatFontScale;
+      window.setChatFontScale = function (v) {
+        apply(v);
+        document.getElementById('room-font-range').value = chatFontScale;
+        document.getElementById('room-font-label').textContent = chatFontScale + '%';
       };
     })();
   </script>
