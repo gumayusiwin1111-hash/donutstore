@@ -2904,6 +2904,39 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       document.getElementById('font-scale-label').textContent = chatFontScale + '%';
     }
   </script>
+  <script>
+    (function () {
+      var name = document.getElementById('room-header-name');
+      var header = name.closest('header, .zalo-header-grad') || name.parentElement.parentElement;
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = 'Aa';
+      btn.setAttribute('aria-label', 'Chỉnh cỡ chữ'); btn.setAttribute('aria-expanded', 'false');
+      btn.style.cssText = 'flex-shrink:0;padding:4px 6px;font-weight:700;font-size:15px';
+      var box = document.createElement('div');
+      box.hidden = true;
+      box.style.cssText = 'position:absolute;right:8px;top:100%;margin-top:4px;z-index:30;display:none;align-items:center;gap:8px;background:#fff;color:#081C36;border:1px solid #e2e8f0;border-radius:999px;padding:6px 8px;box-shadow:0 6px 18px rgba(8,28,54,.2)';
+      function make(text, label, run) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label);
+        b.style.cssText = 'min-width:36px;height:36px;border-radius:999px;background:#f1f5f9;font-size:14px;font-weight:700';
+        b.onclick = function () { run(); };
+        box.appendChild(b); return b;
+      }
+      make('A−', 'Giảm cỡ chữ', function () { setChatFontScale(chatFontScale - 10); });
+      var value = make('100%', 'Đặt lại cỡ chữ', function () { setChatFontScale(100); });
+      value.style.minWidth = '56px';
+      make('A+', 'Tăng cỡ chữ', function () { setChatFontScale(chatFontScale + 10); });
+      var apply = window.setChatFontScale;
+      window.setChatFontScale = function (v) { apply(v); value.textContent = chatFontScale + '%'; };
+      function show(open) { box.hidden = !open; box.style.display = open ? 'flex' : 'none'; btn.setAttribute('aria-expanded', String(open)); }
+      btn.onclick = function (e) { e.stopPropagation(); show(box.hidden); };
+      document.addEventListener('click', function (e) { if (!box.contains(e.target)) show(false); });
+      if (getComputedStyle(header).position === 'static') header.style.position = 'relative';
+      var last = header.lastElementChild;
+      if (last && last !== name.parentElement) last.prepend(btn); else header.appendChild(btn);
+      header.appendChild(box);
+    })();
+  </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
