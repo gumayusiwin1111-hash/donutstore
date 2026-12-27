@@ -2,7 +2,24 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="apple-touch-icon" href="https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png">
+  <link rel="icon" type="image/png" href="https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zalo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#0091FF">
+  <script>
+    (function () {
+      var m = { name: 'Zalo', short_name: 'Zalo', display: 'standalone', start_url: location.href.split('#')[0],
+        theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://dndrealty.com.vn/wp-content/uploads/2026/03/zalo-icon.png', sizes: 'any', type: 'image/png' }] };
+      if (!/^https?:/.test(location.protocol)) return;
+      var l = document.createElement('link'); l.rel = 'manifest';
+      l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
+      document.head.appendChild(l);
+    })();
+  </script>
   <title>Zalo Fic Studio — Giả Lập Chat Viết Fic</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -132,6 +149,26 @@
     .react-empty { opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
     .msg-row:hover .react-empty, .msg-row:focus-within .react-empty { opacity: 1; pointer-events: auto; }
     @media (hover: none) { .msg-row { cursor: pointer; } } /* cảm ứng: chạm vào tin để hiện */
+
+    /* ===== Vừa màn hình điện thoại / máy tính bảng ===== */
+    @media (pointer: coarse), (max-width: 640px) {
+      input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px !important; }
+      [id^="modal-"] > div { max-height: 100%; overflow-y: auto; }
+      [id^="modal-"] { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+    }
+    @media (pointer: coarse), (max-width: 640px) {
+      html, body { height: 100%; }
+      body { height: 100vh; height: 100dvh; min-height: 0; padding: 0 !important; gap: 0 !important; overflow: hidden; align-items: stretch !important; }
+      #phone-frame {
+        width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important;
+        flex: 1 1 0%; min-width: 0; border-radius: 0 !important; box-shadow: none;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      #studio-panel { padding-bottom: env(safe-area-inset-bottom); padding-top: env(safe-area-inset-top); }
+    }
+    @media (pointer: coarse) and (min-width: 1024px) {
+      #studio-panel { height: 100% !important; max-height: none !important; border-radius: 0; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
@@ -445,6 +482,25 @@
           <button onclick="openSystemMsgModal()" class="flex items-center justify-center gap-1.5 text-xs font-medium bg-slate-50 hover:bg-zalo-light hover:text-zalo-blue border border-slate-200 rounded-xl py-2.5 transition col-span-2">
             <i class="fa-solid fa-bullhorn text-[11px]"></i> Thêm thông báo hệ thống (VD: X đã đổi tên nhóm)
           </button>
+        </div>
+      </section>
+
+      <hr class="border-slate-100">
+
+      <section>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+          <i class="fa-solid fa-text-height text-zalo-blue"></i> Cỡ chữ đoạn chat
+        </h2>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="setChatFontScale(chatFontScale - 10)" aria-label="Giảm cỡ chữ" class="w-9 h-9 shrink-0 rounded-lg bg-white border border-slate-200 text-xs font-bold">A−</button>
+            <input type="range" id="font-scale-range" min="80" max="180" step="10" value="100" aria-label="Cỡ chữ đoạn chat" oninput="setChatFontScale(this.value)" class="flex-1 min-w-0">
+            <button type="button" onclick="setChatFontScale(chatFontScale + 10)" aria-label="Tăng cỡ chữ" class="w-9 h-9 shrink-0 rounded-lg bg-white border border-slate-200 text-base font-bold">A+</button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span id="font-scale-label">100%</span>
+            <button type="button" onclick="setChatFontScale(100)" class="font-semibold text-zalo-blue">Đặt lại</button>
+          </div>
         </div>
       </section>
 
@@ -2826,10 +2882,36 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
   </script>
 
   <!-- Firebase Auth & Firestore Cloud Sync for Character Profiles -->
+  <script>
+    var chatFontScale = 100;
+    function setChatFontScale(value) {
+      chatFontScale = Math.min(180, Math.max(80, Number(value) || 100));
+      var s = chatFontScale / 100;
+      var el = document.getElementById('chat-font-style');
+      if (!el) { el = document.createElement('style'); el.id = 'chat-font-style'; }
+      document.head.appendChild(el);
+      var sizes = { 'text-xs': [12, 16], 'text-sm': [14, 20], 'text-base': [16, 24], 'text-lg': [18, 28], 'text-xl': [20, 28], 'text-2xl': [24, 32], 'text-3xl': [30, 36], 'text-4xl': [36, 40], 'text-5xl': [48, 48] };
+      [8, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 15, 16, 17, 19].forEach(function (n) { sizes['text-[' + n + 'px]'] = [n]; });
+      var css = '';
+      if (chatFontScale !== 100) {
+        css = '#messages-container{font-size:' + 16 * s + 'px}';
+        Object.keys(sizes).forEach(function (c) {
+          css += '#messages-container .' + CSS.escape(c) + '{font-size:' + sizes[c][0] * s + 'px !important;' + (sizes[c][1] ? 'line-height:' + sizes[c][1] * s + 'px;' : '') + '}';
+        });
+      }
+      el.textContent = css;
+      document.getElementById('font-scale-range').value = chatFontScale;
+      document.getElementById('font-scale-label').textContent = chatFontScale + '%';
+    }
+  </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
+      initializeAuth,
+      indexedDBLocalPersistence,
+      browserLocalPersistence,
+      browserPopupRedirectResolver,
       signInAnonymously,
       signInWithCustomToken,
       onAuthStateChanged,
@@ -2914,7 +2996,11 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
 
     if (firebaseConfig) {
       const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
+      // Web app trên màn hình chính: không nạp sẵn iframe popup, vì nó có thể treo mọi thao tác đăng nhập
+      const isStandalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      const auth = isStandalone
+        ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
+        : getAuth(app);
       const db = getFirestore(app);
 
       let currentUser = null;
@@ -3100,7 +3186,7 @@ let isApplyingCloudRooms = false;
         errBox.classList.add('hidden');
         try {
           const provider = new GoogleAuthProvider();
-          await signInWithPopup(auth, provider);
+          await signInWithPopup(auth, provider, isStandalone ? browserPopupRedirectResolver : undefined);
           showToast('Đăng nhập Google thành công!');
           closeModal('modal-auth');
         } catch (err) {
