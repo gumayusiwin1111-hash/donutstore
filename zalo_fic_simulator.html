@@ -251,6 +251,11 @@
     .fic-av[aria-pressed="true"] { border-color: #0085FF; opacity: 1; }
     #composer-toolbar { flex-wrap: wrap; }
     #sender-selector-bar { flex-basis: 100%; overflow: visible; }
+
+    /* iOS web app có thanh giờ trong suốt: trình duyệt báo chiều cao hụt đúng bằng thanh giờ, nên lấy chiều cao cả màn hình */
+    html.fic-tall, html.fic-tall body { height: var(--fic-h) !important; min-height: var(--fic-h) !important; background: #fff !important; }
+    html.fic-tall body { position: relative !important; inset: auto !important; }
+    html.fic-tall.fic-dark, html.fic-tall.fic-dark body { background: #161616 !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
@@ -3061,6 +3066,26 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       function reset() { if (!typing() && (window.scrollY || document.body.scrollTop)) { window.scrollTo(0, 0); document.body.scrollTop = 0; } }
       window.addEventListener('scroll', reset, { passive: true });
       document.addEventListener('focusout', function () { setTimeout(reset, 100); });
+    })();
+  </script>
+  <script>
+    (function () {
+      if (navigator.standalone !== true) return;
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
+      document.body.appendChild(probe);
+      function fit() {
+        var top = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+        var portrait = window.matchMedia('(orientation: portrait)').matches;
+        var full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+        var root = document.documentElement;
+        root.style.setProperty('--fic-h', full + 'px');
+        root.classList.toggle('fic-tall', top > 0);
+      }
+      fit();
+      window.addEventListener('resize', fit);
+      window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+      window.addEventListener('pageshow', fit);
     })();
   </script>
   <script type="module">
