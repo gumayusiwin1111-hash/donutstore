@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Zalo">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0096FC">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#0194FB">
   <script>
     (function () {
       var m = { name: 'Zalo', short_name: 'Zalo', display: 'standalone', start_url: location.href.split('#')[0],
         theme_color: '#0096FC', background_color: '#ffffff', icons: [{ src: 'https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp', sizes: 'any', type: 'image/png' }] };
       if (!/^https?:/.test(location.protocol)) return;
+      if ('standalone' in navigator) return; // iPhone/iPad lấy icon từ thẻ apple-touch-icon
       var l = document.createElement('link'); l.rel = 'manifest';
       l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
       document.head.appendChild(l);
@@ -256,6 +257,15 @@
     html.fic-tall, html.fic-tall body { height: var(--fic-h) !important; min-height: var(--fic-h) !important; background: #fff !important; }
     html.fic-tall body { position: relative !important; inset: auto !important; }
     html.fic-tall.fic-dark, html.fic-tall.fic-dark body { background: #161616 !important; }
+
+    /* Thanh giờ màu đặc: đầu trang bắt đầu bằng đúng màu đó rồi chuyển dần sang gradient */
+    @media (display-mode: standalone) {
+      html:not(.fic-dark) #view-list > .zalo-header-grad, html:not(.fic-dark) #view-room > .zalo-header-grad {
+        background: linear-gradient(180deg, #0194FB 0%, rgba(1,148,251,0) 75%), linear-gradient(90deg, #0486FE 0%, #0194FB 55%, #08A5EA 100%) !important; }
+      /* Vùng thanh home cùng màu thanh menu */
+      #phone-frame { background: #fff !important; }
+      html.fic-dark #phone-frame { background: #161616 !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
