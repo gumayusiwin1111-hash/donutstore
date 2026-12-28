@@ -171,6 +171,39 @@
     #messages-container .bubble-me, #messages-container .bubble-other { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
     /* Màn hình cảm ứng: ẩn bút cạnh tên, bấm vào tên để sửa */
     @media (hover: none), (pointer: coarse) { .alias-pen { display: none !important; } }
+
+    .fic-pick { padding: 7px 4px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 600; color: #334155; }
+    .fic-pick[aria-pressed="true"] { background: #0085FF; border-color: #0085FF; color: #fff; }
+    .fic-sender-select { min-width: 0; max-width: 100%; flex: 1; border: 1px solid #e2e8f0; border-radius: 999px; background: #f8fafc; color: #081C36; font-size: 12px; font-weight: 600; padding: 4px 10px; }
+    html.fic-dark .fic-sender-select { background: #242424; border-color: #343434; }
+    html.fic-dark #chat-list-container * { border-color: #222 !important; }
+    html.fic-dark #messages-container .rounded-full:not(button) { border-color: transparent; }
+    .fic-call-icon { display: none; }
+    /* ===== Giao diện tối ===== */
+    html.fic-dark #desktop-app { color-scheme: dark; background: #000; color: #f2f2f2; }
+    html.fic-dark #desktop-app [class*="bg-white"]:not([class*="bg-white/1"]), html.fic-dark #desktop-app #composer-toolbar { background-color: #161616 !important; }
+    html.fic-dark #desktop-app [class*="bg-slate-50"], html.fic-dark #desktop-app [class*="bg-slate-100"], html.fic-dark #desktop-app [class*="bg-zalo-light"], html.fic-dark #desktop-app [class*="bg-[#"]:not(.bg-zalo-blue) { background-color: #242424 !important; }
+    html.fic-dark #desktop-app .bg-zalo-bg, html.fic-dark #desktop-app #messages-container, html.fic-dark #desktop-app #chat-capture-area, html.fic-dark #desktop-app #view-list, html.fic-dark #desktop-app #chat-list-container { background: #000 !important; }
+    html.fic-dark #desktop-app [class*="border-slate"], html.fic-dark #desktop-app [class*="border-black"], html.fic-dark #desktop-app [class*="border-gray"], html.fic-dark #desktop-app header, html.fic-dark #desktop-app footer, html.fic-dark #desktop-app nav { border-color: #2b2b2b !important; }
+    html.fic-dark #desktop-app .text-zalo-text, html.fic-dark #desktop-app .text-slate-900, html.fic-dark #desktop-app .text-slate-800, html.fic-dark #desktop-app .text-slate-700, html.fic-dark #desktop-app [class*="text-[#081C36]"], html.fic-dark #desktop-app input, html.fic-dark #desktop-app textarea, html.fic-dark #desktop-app .fic-sender-select { color: #f2f2f2 !important; }
+    html.fic-dark #desktop-app .text-zalo-sub, html.fic-dark #desktop-app .text-slate-600, html.fic-dark #desktop-app .text-slate-500, html.fic-dark #desktop-app .text-slate-400 { color: #9a9a9a !important; }
+    html.fic-dark #desktop-app #chat-main > header { background: #212121 !important; color: #fff; }
+    html.fic-dark #desktop-app #messages-container .bubble-other { background: #292929 !important; border: 1px solid #343434 !important; box-shadow: none; }
+    html.fic-dark #desktop-app #messages-container .bubble-me { background: #36434D !important; border: 1px solid #1E80F0 !important; box-shadow: none; }
+    html.fic-dark #desktop-app #messages-container a { color: #2F9BFF !important; }
+    html.fic-dark #desktop-app .fic-call { width: 214px; padding: 12px; }
+    html.fic-dark #desktop-app .fic-call-info { display: flex; align-items: center; gap: 10px; padding: 0 0 12px; }
+    html.fic-dark #desktop-app .fic-call-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: #E4F2FD; color: #2474E8; }
+    html.fic-dark #desktop-app .fic-call-small { display: none; }
+    html.fic-dark #desktop-app .fic-call-btn { background: linear-gradient(90deg, #0085FF, #00A8FF) !important; color: #fff !important; border: 0; border-radius: 999px; }
+
+    @media (min-width: 701px) { #sender-selector-bar .fic-avatars { display: none; } }
+    @media (max-width: 700px) { #sender-selector-bar > button { display: none; } }
+
+    .fic-avatars { display: flex; flex-wrap: wrap; gap: 6px; max-height: 96px; overflow-y: auto; padding: 2px; }
+    .fic-av { border-radius: 50%; border: 2px solid transparent; padding: 1px; opacity: .55; flex-shrink: 0; }
+    .fic-av[aria-pressed="true"] { border-color: #0085FF; opacity: 1; }
+    @media (max-width: 700px) { #composer-toolbar, :has(> #sender-selector-bar) { flex-wrap: wrap; } #sender-selector-bar { flex-basis: 100%; } }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col">
@@ -279,12 +312,12 @@
           <button onclick="openNewRoomModal('group')" title="Thêm bạn vào nhóm" class="p-2 rounded-md hover:bg-slate-100 transition">
             <i class="fa-solid fa-user-plus text-[15px]"></i>
           </button>
-          <button onclick="showToast('Cuộc gọi thoại (trang trí)')" title="Gọi thoại" class="p-2 rounded-md hover:bg-slate-100 transition">
+          <button onclick="openCallModal('voice')" title="Gọi thoại" class="p-2 rounded-md hover:bg-slate-100 transition">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
           </button>
-          <button onclick="showToast('Gọi video (trang trí)')" title="Gọi video" class="p-2 rounded-md hover:bg-slate-100 transition">
+          <button onclick="openCallModal('video')" title="Gọi video" class="p-2 rounded-md hover:bg-slate-100 transition">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="6" width="14" height="12" rx="3" ry="3"/>
               <path d="M16 10l5.2-3.1a1 1 0 0 1 1.5.86v8.48a1 1 0 0 1-1.5.86L16 14"/>
@@ -322,7 +355,6 @@
           <button onclick="openFileModal()" title="Gửi file / thư mục" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-paperclip text-sm"></i></button>
           <button onclick="openLinkModal()" title="Gửi link kèm xem trước" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-link text-sm"></i></button>
           <button onclick="openCardModal()" title="Gửi danh thiếp Zalo" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-regular fa-address-card text-sm"></i></button>
-          <button onclick="openCallModal()" title="Thêm box cuộc gọi thoại / video" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-phone-volume text-sm"></i></button>
           <button onclick="openSystemMsgModal()" title="Thêm thông báo hệ thống" class="p-1.5 hover:bg-slate-100 rounded-md transition"><i class="fa-solid fa-bullhorn text-sm"></i></button>
           <button type="button" onclick="toggleMentionPicker()" title="Gắn thẻ / Tag nhân vật (@Tên hoặc @All)" class="p-1.5 hover:bg-slate-100 rounded-md transition font-bold text-[13px] leading-none text-zalo-blue">@</button>
         </div>
@@ -579,6 +611,14 @@
         <button onclick="closeModal('modal-room-settings')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto thin-scroll">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="text-xs font-semibold text-slate-600 mb-2">Giao diện</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-theme-pick="light" onclick="setFicTheme('light')" class="fic-pick">Sáng</button>
+            <button type="button" data-theme-pick="dark" onclick="setFicTheme('dark')" class="fic-pick">Tối</button>
+            <button type="button" data-theme-pick="system" onclick="setFicTheme('system')" class="fic-pick">Theo máy</button>
+          </div>
+        </div>
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>Cỡ chữ đoạn chat</span>
@@ -1287,7 +1327,11 @@
       if (!bar || !r) return;
       const members = r.members.map(id => getChar(id));
       if (!r.members.includes(state.composerSenderId)) state.composerSenderId = members[0]?.id;
-      bar.innerHTML = members.map(c => {
+      bar.innerHTML = '<div class="fic-avatars" role="group" aria-label="Chọn nhân vật nhắn">' + members.map(c => {
+        const on = c.id === state.composerSenderId;
+        const label = escapeHtml(c.id === state.currentUserId ? `Tôi (${c.name})` : c.name);
+        return `<button type="button" class="fic-av" aria-pressed="${on}" aria-label="${label}" title="${label}" onclick="state.composerSenderId='${c.id}'; renderSenderSelector();">${avatarHtml(c, 'w-8 h-8', 'text-[12px]')}</button>`;
+      }).join('') + '</div>' + members.map(c => {
         const active = c.id === state.composerSenderId;
         const label = c.id === state.currentUserId ? `Tôi (${c.name})` : c.name;
         return `<button onclick="state.composerSenderId='${c.id}'; renderSenderSelector();" class="flex items-center gap-1 pl-0.5 pr-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 border transition ${active ? 'bg-zalo-blue text-white border-zalo-blue' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-zalo-light'}">${avatarHtml(c,'w-4 h-4','text-[8px]')}<span>${escapeHtml(label)}</span></button>`;
@@ -1602,9 +1646,9 @@
     }
 
     let tempCallType = 'voice';
-    function openCallModal() {
+    function openCallModal(type) {
       if (!getRoom(state.activeRoomId)) return showToast('Hãy mở một đoạn chat trước nhé!');
-      selectCallType('voice'); document.getElementById('call-status-select').value = 'canceled'; onCallStatusChange(); openModal('modal-call');
+      selectCallType(type || 'voice'); document.getElementById('call-status-select').value = 'canceled'; onCallStatusChange(); openModal('modal-call');
     }
     function selectCallType(t) {
       tempCallType = t;
@@ -2231,6 +2275,20 @@
         document.getElementById('room-font-label').textContent = chatFontScale + '%';
       };
     })();
+  </script>
+  <script>
+    var ficTheme = 'system';
+    var ficDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    function setFicTheme(mode) {
+      ficTheme = mode;
+      var dark = mode === 'dark' || (mode === 'system' && ficDarkQuery.matches);
+      document.documentElement.classList.toggle('fic-dark', dark);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = dark ? '#212121' : '#0194FB';
+      document.querySelectorAll('[data-theme-pick]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themePick === mode)); });
+    }
+    ficDarkQuery.addEventListener('change', function () { setFicTheme(ficTheme); });
+    setFicTheme('system');
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
