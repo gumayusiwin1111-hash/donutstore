@@ -253,10 +253,6 @@
     #composer-toolbar { flex-wrap: wrap; }
     #sender-selector-bar { flex-basis: 100%; overflow: visible; }
 
-    /* iOS web app có thanh giờ trong suốt: trình duyệt báo chiều cao hụt đúng bằng thanh giờ, nên lấy chiều cao cả màn hình */
-    html.fic-tall, html.fic-tall body { height: var(--fic-h) !important; min-height: var(--fic-h) !important; background: #fff !important; }
-    html.fic-tall body { position: relative !important; inset: auto !important; }
-    html.fic-tall.fic-dark, html.fic-tall.fic-dark body { background: #161616 !important; }
 
     /* Thanh giờ màu đặc: đầu trang bắt đầu bằng đúng màu đó rồi chuyển dần sang gradient */
     @media (display-mode: standalone) {
@@ -3078,26 +3074,6 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       document.addEventListener('focusout', function () { setTimeout(reset, 100); });
     })();
   </script>
-  <script>
-    (function () {
-      if (navigator.standalone !== true) return;
-      var probe = document.createElement('div');
-      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
-      document.body.appendChild(probe);
-      function fit() {
-        var top = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-        var portrait = window.matchMedia('(orientation: portrait)').matches;
-        var full = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-        var root = document.documentElement;
-        root.style.setProperty('--fic-h', full + 'px');
-        root.classList.toggle('fic-tall', top > 0);
-      }
-      fit();
-      window.addEventListener('resize', fit);
-      window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
-      window.addEventListener('pageshow', fit);
-    })();
-  </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -3472,5 +3448,68 @@ let isApplyingCloudRooms = false;
       window.handleGoogleAuth = window.handleEmailAuth;
     }
   </script>
+<!-- ===== SỬA LỖI WEB APP: dán toàn bộ khối này ngay TRÊN thẻ </body> cuối cùng ===== -->
+<style>
+  /* (1) Nền trang cùng màu đầu trang, để lớp mờ của iOS ở thanh giờ không bị pha trắng */
+  html.fic-app.fic-app.fic-app { background: #0194FB !important; height: var(--app-h) !important; min-height: 0 !important; overflow: hidden !important; }
+  html.fic-app.fic-app.fic-app body {
+    background: #0194FB !important; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: auto !important;
+    height: var(--app-h) !important; min-height: 0 !important; overflow: hidden !important; overscroll-behavior: none;
+  }
+  html.fic-app.fic-app.fic-app.fic-dark, html.fic-app.fic-app.fic-app.fic-dark body { background: #212121 !important; }
+
+  /* (2) Thanh tab / ô nhập nằm sát đáy, không còn dải trắng thừa */
+  html.fic-app #phone-frame { height: 100% !important; padding-bottom: 0 !important; }
+  html.fic-app #phone-frame > div:last-child { display: none !important; } /* vạch home giả */
+  html.fic-app #view-list > div:last-child { padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 14px)); }
+  html.fic-app #view-room > div:last-child { padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 10px)); }
+  html.fic-app.fic-kb #view-list > div:last-child,
+  html.fic-app.fic-kb #view-room > div:last-child { padding-bottom: 8px; }
+  html.fic-app .overflow-y-auto, html.fic-app .overflow-x-auto { overscroll-behavior: contain; }
+</style>
+<script>
+(function () {
+  var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (!standalone) return;
+  var root = document.documentElement;
+  root.classList.add('fic-app');
+
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
+  document.body.appendChild(probe);
+
+  // Tự khớp chiều cao theo từng máy, thu lại khi bàn phím mở
+  function fit() {
+    var h = window.innerHeight;
+    if (navigator.standalone === true && parseFloat(getComputedStyle(probe).paddingTop) > 0) {
+      h = matchMedia('(orientation: portrait)').matches ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    }
+    var typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName);
+    var vv = window.visualViewport;
+    var keyboard = !!(typing && vv && vv.height < h - 150);
+    root.classList.toggle('fic-kb', keyboard);
+    root.style.setProperty('--app-h', (keyboard ? vv.height : h) + 'px');
+    window.scrollTo(0, 0);
+  }
+  function later() { setTimeout(fit, 300); }
+  fit();
+  ['resize', 'pageshow'].forEach(function (e) { window.addEventListener(e, fit); });
+  window.addEventListener('orientationchange', later);
+  document.addEventListener('focusin', later);
+  document.addEventListener('focusout', later);
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+
+  // Khóa cuộn cả trang: chỉ cho vuốt trong vùng thật sự cuộn được
+  document.addEventListener('touchmove', function (e) {
+    if (e.target.closest('input[type="range"], .crop-stage')) return;
+    for (var el = e.target; el && el !== document.body; el = el.parentElement) {
+      var s = getComputedStyle(el);
+      if (/auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight) return;
+      if (/auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth) return;
+    }
+    e.preventDefault();
+  }, { passive: false });
+})();
+</script>
 </body>
 </html>
