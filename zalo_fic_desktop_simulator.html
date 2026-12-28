@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" href="https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -15,6 +15,7 @@
       var m = { name: 'Zalo PC', short_name: 'Zalo PC', display: 'standalone', start_url: location.href.split('#')[0],
         theme_color: '#0091FF', background_color: '#ffffff', icons: [{ src: 'https://play-lh.googleusercontent.com/D3QF_jSgL9vmGcZ4GwaaqoyIRi-KqXh10aeHkMNZyNO4PT2MoGqmfsW63u-4CLCNQ-BdCPbKofBg8V7Rh8wgWQ=s512-rp', sizes: 'any', type: 'image/png' }] };
       if (!/^https?:/.test(location.protocol)) return;
+      if ('standalone' in navigator) return; // iPhone/iPad lấy icon từ thẻ apple-touch-icon
       var l = document.createElement('link'); l.rel = 'manifest';
       l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
       document.head.appendChild(l);
