@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Zalo">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0096FC">
   <script>
     (function () {
@@ -209,6 +209,48 @@
     @media (display-mode: standalone) {
       html, body { background: #0096FC !important; }
     }
+
+    .fic-pick { padding: 7px 4px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 600; color: #334155; }
+    .fic-pick[aria-pressed="true"] { background: #0085FF; border-color: #0085FF; color: #fff; }
+    .fic-sender-select { min-width: 0; max-width: 100%; flex: 1; border: 1px solid #e2e8f0; border-radius: 999px; background: #f8fafc; color: #081C36; font-size: 12px; font-weight: 600; padding: 4px 10px; }
+    html.fic-dark .fic-sender-select { background: #242424; border-color: #343434; }
+    html.fic-dark #chat-list-container * { border-color: #222 !important; }
+    html.fic-dark #messages-container .rounded-full:not(button) { border-color: transparent; }
+    .fic-call-icon { display: none; }
+    /* ===== Giao diện tối ===== */
+    html.fic-dark #phone-frame { color-scheme: dark; background: #000; color: #f2f2f2; }
+    html.fic-dark #phone-frame [class*="bg-white"]:not([class*="bg-white/1"]), html.fic-dark #phone-frame #composer-toolbar { background-color: #161616 !important; }
+    html.fic-dark #phone-frame [class*="bg-slate-50"], html.fic-dark #phone-frame [class*="bg-slate-100"], html.fic-dark #phone-frame [class*="bg-zalo-light"], html.fic-dark #phone-frame [class*="bg-[#"]:not(.bg-zalo-blue) { background-color: #242424 !important; }
+    html.fic-dark #phone-frame .bg-zalo-bg, html.fic-dark #phone-frame #messages-container, html.fic-dark #phone-frame #chat-capture-area, html.fic-dark #phone-frame #view-list, html.fic-dark #phone-frame #chat-list-container { background: #000 !important; }
+    html.fic-dark #phone-frame [class*="border-slate"], html.fic-dark #phone-frame [class*="border-black"], html.fic-dark #phone-frame [class*="border-gray"], html.fic-dark #phone-frame header, html.fic-dark #phone-frame footer, html.fic-dark #phone-frame nav { border-color: #2b2b2b !important; }
+    html.fic-dark #phone-frame .text-zalo-text, html.fic-dark #phone-frame .text-slate-900, html.fic-dark #phone-frame .text-slate-800, html.fic-dark #phone-frame .text-slate-700, html.fic-dark #phone-frame [class*="text-[#081C36]"], html.fic-dark #phone-frame input, html.fic-dark #phone-frame textarea, html.fic-dark #phone-frame .fic-sender-select { color: #f2f2f2 !important; }
+    html.fic-dark #phone-frame .text-zalo-sub, html.fic-dark #phone-frame .text-slate-600, html.fic-dark #phone-frame .text-slate-500, html.fic-dark #phone-frame .text-slate-400 { color: #9a9a9a !important; }
+    html.fic-dark #phone-frame .zalo-header-grad { background: #212121 !important; color: #fff; }
+    html.fic-dark #phone-frame #messages-container .bubble-other { background: #292929 !important; border: 1px solid #343434 !important; box-shadow: none; }
+    html.fic-dark #phone-frame #messages-container .bubble-me { background: #36434D !important; border: 1px solid #1E80F0 !important; box-shadow: none; }
+    html.fic-dark #phone-frame #messages-container a { color: #2F9BFF !important; }
+    html.fic-dark #phone-frame .fic-call { width: 214px; padding: 12px; }
+    html.fic-dark #phone-frame .fic-call-info { display: flex; align-items: center; gap: 10px; padding: 0 0 12px; }
+    html.fic-dark #phone-frame .fic-call-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: #E4F2FD; color: #2474E8; }
+    html.fic-dark #phone-frame .fic-call-small { display: none; }
+    html.fic-dark #phone-frame .fic-call-btn { background: linear-gradient(90deg, #0085FF, #00A8FF) !important; color: #fff !important; border: 0; border-radius: 999px; }
+
+    /* Gradient đầu trang theo app gốc */
+    #phone-frame .zalo-header-grad { background: linear-gradient(90deg, #0486FE 0%, #0194FB 55%, #08A5EA 100%); }
+    html.fic-dark, html.fic-dark body { background: #212121; }
+    @media (display-mode: standalone) {
+      html, body { background: #0194FB !important; overflow: hidden; overscroll-behavior: none; }
+      html.fic-dark, html.fic-dark body { background: #212121 !important; }
+      #phone-frame { overflow: clip; }
+      /* Chữ nằm thấp hơn vùng iPhone làm mờ; phần gradient phía trên vẫn liền mạch */
+      #view-list > .zalo-header-grad, #view-room > .zalo-header-grad { padding-top: calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px), 18px) + 8px); }
+    }
+
+    .fic-avatars { display: flex; flex-wrap: wrap; gap: 6px; max-height: 96px; overflow-y: auto; padding: 2px; }
+    .fic-av { border-radius: 50%; border: 2px solid transparent; padding: 1px; opacity: .55; flex-shrink: 0; }
+    .fic-av[aria-pressed="true"] { border-color: #0085FF; opacity: 1; }
+    #composer-toolbar { flex-wrap: wrap; }
+    #sender-selector-bar { flex-basis: 100%; overflow: visible; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
@@ -310,12 +352,12 @@
           <div id="room-header-sub" onclick="editRoomSubtitleInline()" title="Click để sửa nhanh trạng thái" class="text-[11.5px] text-white/85 leading-tight truncate mt-0.5 cursor-pointer hover:underline">Truy cập 5 giờ trước</div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button onclick="showToast('Cuộc gọi thoại (trang trí)')" class="p-2 rounded-full hover:bg-white/15 transition" title="Gọi thoại">
+          <button onclick="openCallModal('voice')" class="p-2 rounded-full hover:bg-white/15 transition" title="Gọi thoại">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
           </button>
-          <button onclick="showToast('Gọi video (trang trí)')" class="p-2 rounded-full hover:bg-white/15 transition" title="Gọi video">
+          <button onclick="openCallModal('video')" class="p-2 rounded-full hover:bg-white/15 transition" title="Gọi video">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="6" width="14" height="12" rx="3" ry="3"/>
               <path d="M16 10l5.2-3.1a1 1 0 0 1 1.5.86v8.48a1 1 0 0 1-1.5.86L16 14"/>
@@ -360,9 +402,6 @@
         </button>
         <button onclick="openCardModal()" title="Gửi danh thiếp Zalo" class="text-[11px] text-zalo-sub hover:text-zalo-blue bg-slate-100 hover:bg-zalo-light px-2 py-1 rounded-full shrink-0 transition font-medium">
           <i class="fa-regular fa-address-card text-[10px]"></i>
-        </button>
-        <button onclick="openCallModal()" title="Thêm box cuộc gọi thoại / video" class="text-[11px] text-zalo-sub hover:text-zalo-blue bg-slate-100 hover:bg-zalo-light px-2 py-1 rounded-full shrink-0 transition font-medium">
-          <i class="fa-solid fa-phone-volume text-[10px]"></i>
         </button>
         <button type="button" onclick="toggleMentionPicker()" title="Gắn thẻ / Tag nhân vật (@Tên hoặc @All)" class="text-[11px] text-zalo-blue hover:bg-zalo-light bg-slate-100 px-2 py-1 rounded-full shrink-0 transition font-bold leading-none">@</button>
         <button onclick="openSystemMsgModal()" title="Thêm thông báo hệ thống" class="text-[11px] text-zalo-sub hover:text-zalo-blue bg-slate-100 hover:bg-zalo-light px-2 py-1 rounded-full shrink-0 transition font-medium">
@@ -696,6 +735,14 @@
         <button onclick="closeModal('modal-room-settings')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto thin-scroll">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="text-xs font-semibold text-slate-600 mb-2">Giao diện</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-theme-pick="light" onclick="setFicTheme('light')" class="fic-pick">Sáng</button>
+            <button type="button" data-theme-pick="dark" onclick="setFicTheme('dark')" class="fic-pick">Tối</button>
+            <button type="button" data-theme-pick="system" onclick="setFicTheme('system')" class="fic-pick">Theo máy</button>
+          </div>
+        </div>
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>Cỡ chữ đoạn chat</span>
@@ -1596,16 +1643,11 @@
         state.composerSenderId = members[0].id;
       }
 
-      bar.innerHTML = members.map(c => {
-        const active = c.id === state.composerSenderId;
-        const isMe = c.id === state.currentUserId;
-        const label = isMe ? `Tôi (${c.name})` : c.name;
-        return `
-          <button onclick="state.composerSenderId='${c.id}'; renderSenderSelector();" class="flex items-center gap-1 pl-0.5 pr-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 border transition ${active ? 'bg-zalo-blue text-white border-zalo-blue shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-zalo-light'}">
-            ${avatarHtml(c, 'w-4 h-4', 'text-[8px]')}
-            <span>${escapeHtml(label)}</span>
-          </button>`;
-      }).join('');
+      bar.innerHTML = '<div class="fic-avatars" role="group" aria-label="Chọn nhân vật nhắn">' + members.map(c => {
+        const on = c.id === state.composerSenderId;
+        const label = escapeHtml(c.id === state.currentUserId ? `Tôi (${c.name})` : c.name);
+        return `<button type="button" class="fic-av" aria-pressed="${on}" aria-label="${label}" title="${label}" onclick="state.composerSenderId='${c.id}'; renderSenderSelector();">${avatarHtml(c, 'w-8 h-8', 'text-[12px]')}</button>`;
+      }).join('') + '</div>';
     }
 
     function toggleReaction(msgId) {
@@ -1699,15 +1741,18 @@
           const isRed = !isMe && (m.statusKey === 'missed' || m.statusKey === 'declined_me');
           const iconClass = m.callType === 'video' ? 'fa-solid fa-video' : 'fa-solid fa-phone';
           bodyHtml = `
-            <div class="w-[186px]">
-              <div class="px-3 pt-2.5 pb-2">
+            <div class="fic-call w-[186px]">
+              <div class="fic-call-info px-3 pt-2.5 pb-2">
+                <span class="fic-call-icon"><i class="${iconClass}"></i></span>
+                <div>
                 <div class="text-[13px] font-semibold leading-snug ${isRed ? 'text-rose-500' : 'text-zalo-text'}">${escapeHtml(m.title || 'Cuộc gọi')}</div>
                 <div class="flex items-center gap-1.5 text-[11.5px] text-slate-500 mt-1">
-                  <i class="${iconClass} text-[11px] text-slate-500"></i>
+                  <i class="fic-call-small ${iconClass} text-[11px] text-slate-500"></i>
                   <span>${escapeHtml(m.sub || (m.callType === 'video' ? 'Cuộc gọi video' : 'Cuộc gọi thoại'))}</span>
                 </div>
+                </div>
               </div>
-              <button type="button" onclick="showToast('Gọi lại (trang trí)')" class="w-full border-t border-black/[0.08] py-2 text-[12px] font-semibold text-zalo-blue tracking-wide hover:bg-black/[0.02] transition">
+              <button type="button" onclick="showToast('Gọi lại (trang trí)')" class="fic-call-btn w-full border-t border-black/[0.08] py-2 text-[12px] font-semibold text-zalo-blue tracking-wide hover:bg-black/[0.02] transition">
                 GỌI LẠI
               </button>
             </div>`;
@@ -2019,12 +2064,12 @@
     }
 
     let tempCallType = 'voice';
-    function openCallModal() {
+    function openCallModal(type) {
       if (!state.activeRoomId) {
         showToast('Hãy mở một đoạn chat trước nhé!');
         return;
       }
-      selectCallType('voice');
+      selectCallType(type || 'voice');
       document.getElementById('call-status-select').value = 'canceled';
       onCallStatusChange();
       openModal('modal-call');
@@ -2994,6 +3039,28 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
         document.getElementById('room-font-range').value = chatFontScale;
         document.getElementById('room-font-label').textContent = chatFontScale + '%';
       };
+    })();
+  </script>
+  <script>
+    var ficTheme = 'system';
+    var ficDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    function setFicTheme(mode) {
+      ficTheme = mode;
+      var dark = mode === 'dark' || (mode === 'system' && ficDarkQuery.matches);
+      document.documentElement.classList.toggle('fic-dark', dark);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = dark ? '#212121' : '#0194FB';
+      document.querySelectorAll('[data-theme-pick]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themePick === mode)); });
+    }
+    ficDarkQuery.addEventListener('change', function () { setFicTheme(ficTheme); });
+    setFicTheme('system');
+  </script>
+  <script>
+    (function () {
+      function typing() { return /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName); }
+      function reset() { if (!typing() && (window.scrollY || document.body.scrollTop)) { window.scrollTo(0, 0); document.body.scrollTop = 0; } }
+      window.addEventListener('scroll', reset, { passive: true });
+      document.addEventListener('focusout', function () { setTimeout(reset, 100); });
     })();
   </script>
   <script type="module">
