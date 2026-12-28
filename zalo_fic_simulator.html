@@ -993,12 +993,16 @@
             <option value="md">Markdown (.md) — Xanh dương nhạt MD</option>
             <option value="ai">Adobe Illustrator (.ai) — Cam Ai</option>
             <option value="autocad">AutoCAD (.dwg) — Hồng tím CAD</option>
+            <option value="html">HTML (.html) — Trang web</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Tên file / thư mục</label>
           <input type="text" id="file-name-input" value="Slide Hiệp định Paris.docx" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-zalo-blue">
         </div>
+        <label id="file-html-group" class="hidden block text-xs font-semibold text-slate-600">Chọn file HTML trong máy
+          <input type="file" id="file-html-input" accept=".html,.htm,text/html" onchange="pickHtmlFile(event)" class="block w-full mt-1 text-xs">
+        </label>
         <div id="file-md-preview-group" class="hidden">
           <label class="block text-xs font-semibold text-slate-600 mb-1">Nội dung xem trước (.md)</label>
           <textarea id="file-content-input" rows="5" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono outline-none focus:border-zalo-blue resize-none" placeholder="# Tiêu đề&#10;&#10;**Project:** ..."></textarea>
@@ -1739,9 +1743,9 @@
             const targetSender = getChar(target.senderId);
             const targetPreview = target.type === 'image' ? '[Hình ảnh]' : target.text;
             replyHtml = `
-              <div class="mb-1.5 pl-2.5 border-l-[3px] border-[#0068FF] bg-[#F0F2F5] rounded-r py-1.5 pr-2.5 text-[11.5px] leading-snug">
+              <div data-goto="${target.id}" class="cursor-pointer mb-1.5 pl-2.5 border-l-[3px] border-[#0068FF] bg-[#F0F2F5] rounded-r py-1.5 pr-2.5 text-[11.5px] leading-snug">
                 <div class="font-semibold text-[#081C36] leading-tight">${escapeHtml(getDisplayName(target.senderId))}</div>
-                <div class="text-[#5C6B7A] truncate max-w-[260px] mt-0.5">${escapeHtml(targetPreview)}</div>
+                <div class="text-[#5C6B7A] truncate max-w-[260px] mt-0.5">${escapeHtml(replyLabel(target))}</div>
               </div>`;
           }
         }
@@ -1784,6 +1788,7 @@
           bodyHtml = `<div class="text-[13px] leading-snug text-zalo-text whitespace-pre-wrap break-words">${linkifyText(m.text)}</div>`;
         }
 
+        const bare = m.type === 'image' && !m.text && !m.replyTo;
         const isSticker = m.type === 'sticker';
         const isCall = m.type === 'call';
         const isCard = m.type === 'card';
@@ -1832,18 +1837,16 @@
               </button>`;
           } else {
             seenIndicatorHtml = `
-              <button onclick="cycleMessageStatus('${m.id}')" title="Bấm để đổi trạng thái (Đã gửi / Đã nhận / Đã xem / Chưa gửi)" class="text-[10px] ${m.status === 'unsent' ? 'text-amber-600 bg-amber-100' : 'text-slate-500 bg-slate-500/15'} hover:opacity-80 px-2 py-0.5 rounded-full mt-1.5 mr-0.5 font-medium transition">
-                ${statusText === 'Đã xem' ? 'Đã nhận' : statusText}
-              </button>`;
+              ${statusBadge(m)}`;
           }
         }
 
         return `
-          <div class="msg-row ${sameAsPrev ? 'same' : ''} ${activeReactionObj ? 'reacted' : ''} flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+          <div data-mid="${m.id}" class="msg-row ${sameAsPrev ? 'same' : ''} ${activeReactionObj ? 'reacted' : ''} flex flex-col ${isMe ? 'items-end' : 'items-start'}">
             <div class="flex items-end gap-1.5 max-w-[92%] ${isMe ? 'flex-row-reverse' : 'flex-row'}">
               ${!isMe ? (showAvatar ? `<div class="shrink-0 self-start">${avatarHtml(sender, 'w-7 h-7', 'text-[11px]')}</div>` : '<div class="w-7 shrink-0"></div>') : ''}
               <div class="relative flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-                <div class="relative ${isSticker ? 'px-1' : (isMe ? 'bubble-me rounded-2xl rounded-tr-sm' : 'bubble-other rounded-2xl rounded-tl-sm')} ${isCard ? 'p-0' : isCall ? 'p-0 overflow-hidden' : (m.type === 'image' ? 'p-1.5 pb-2' : 'px-3 py-2')}">
+                <div class="relative ${bare ? '' : isSticker ? 'px-1' : (isMe ? 'bubble-me rounded-2xl rounded-tr-sm' : 'bubble-other rounded-2xl rounded-tl-sm')} ${isCard ? 'p-0' : isCall ? 'p-0 overflow-hidden' : (m.type === 'image' ? (bare ? '' : 'p-1.5 pb-2') : 'px-3 py-2')}">
                   ${showName && !isCall && !isCard ? `<div class="text-[11px] font-semibold mb-0.5 text-slate-500">${escapeHtml(getDisplayName(m.senderId))}</div>` : ''}
                   ${replyHtml}
                   ${bodyHtml}
@@ -1938,7 +1941,7 @@
       if (!target) return;
       state.replyToId = msgId;
       document.getElementById('reply-preview-sender').textContent = getDisplayName(target.senderId);
-      document.getElementById('reply-preview-text').textContent = target.type === 'image' ? '[Hình ảnh]' : target.text;
+      document.getElementById('reply-preview-text').textContent = replyLabel(target);
       document.getElementById('reply-preview-bar').classList.remove('hidden');
       document.getElementById('msg-input').focus();
     }
@@ -2810,6 +2813,7 @@
     }
 
     function getFileIconSvg(type) {
+      if (type === 'html') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#f06529"/><path d="M24 2l10 10H24z" fill="#fbc2a8"/><text x="18" y="30" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">HTML</text></svg>`;
       if (type === 'word') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#0078D4"/><path d="M24 2v10h10z" fill="#50A5E6"/><text x="18" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Inter,sans-serif">W</text></svg>`;
       if (type === 'excel') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#21A366"/><path d="M24 2v10h10z" fill="#55C48F"/><text x="18" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Inter,sans-serif">X</text></svg>`;
       if (type === 'pdf') return `<svg class="w-9 h-10 shrink-0" viewBox="0 0 36 42"><path d="M4 2h20l10 10v28a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#F15B5B"/><path d="M24 2v10h10z" fill="#F69595"/><text x="18" y="28" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700" font-family="Inter,sans-serif">PDF</text></svg>`;
@@ -2833,16 +2837,17 @@
       const statusHtml = m.fileStatus === 'canceled'
         ? `<span class="text-[11px] text-slate-600">Đã hủy</span><button type="button" onclick="showToast('Gửi lại file (trang trí)')" class="text-[11px] font-semibold text-zalo-blue ml-2">Gửi lại</button>`
         : `<span class="text-[11px] text-slate-500 flex items-center gap-1"><i class="fa-solid fa-cloud-arrow-up text-[10px] text-slate-400"></i> Đã có trên Cloud</span>`;
+      const isHtml = m.fileType === 'html';
       const isMd = m.fileType === 'md';
       const rightIcons = m.fileStatus === 'canceled' ? '' : `
         <div class="flex items-center gap-1.5 ml-2 shrink-0">
           ${isMd ? `<button type="button" onclick="showToast('Xem nhanh file (trang trí)')" class="w-6 h-6 rounded bg-white/70 border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-white text-[10px]"><i class="fa-regular fa-file-lines"></i></button>` : ''}
           <button type="button" onclick="showToast('Mở thư mục (trang trí)')" class="w-6 h-6 rounded bg-white/70 border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-white text-[10px]"><i class="fa-regular fa-folder"></i></button>
-          <button type="button" onclick="showToast('Tải xuống (trang trí)')" class="w-6 h-6 rounded bg-white/70 border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-white text-[10px]"><i class="fa-solid fa-download"></i></button>
+          <button type="button" onclick="${isHtml ? `downloadHtmlFile('${m.id}')` : `showToast('Tải xuống (trang trí)')`}" class="w-6 h-6 rounded bg-white/70 border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-white text-[10px]"><i class="fa-solid fa-download"></i></button>
         </div>`;
 
       let mdPreviewHtml = '';
-      if (isMd && m.fileContent) {
+      if ((isMd || isHtml) && m.fileContent) {
         const lines = m.fileContent.split('\n').slice(0, 8);
         const rows = lines.map((ln, i) => `
           <div class="flex items-start leading-[1.4]">
@@ -2915,7 +2920,9 @@
     function openFileModal() { if (!getRoom(state.activeRoomId)) return; onFileTypePreset(); openModal('modal-file'); }
     function onFileTypePreset() {
       const t = document.getElementById('file-type-select').value;
-      const presets = {
+      window.zlHtml = ''; document.getElementById('file-html-input').value = '';
+      document.getElementById('file-html-group').classList.toggle('hidden', t !== 'html');
+      const presets = { html: ['index.html', '12.40 KB'],
         word: ['word.docx', '436.83 KB'],
         excel: ['excel.xlsx', '85.92 KB'],
         pdf: ['Event.pdf', '508.28 KB'],
@@ -2951,10 +2958,10 @@
         fileName: document.getElementById('file-name-input').value.trim() || 'Tai_lieu.docx',
         fileSize: document.getElementById('file-size-input').value.trim() || '120 KB',
         fileStatus: document.getElementById('file-status-select').value,
-        fileContent: fileType === 'md' ? document.getElementById('file-content-input').value : '',
-        time: nowTime(), status: 'seen', reacted: false
+        fileContent: fileType === 'md' ? document.getElementById('file-content-input').value : fileType === 'html' ? (window.zlHtml || '') : '',
+        time: nowTime(), status: 'seen', reacted: false, replyTo: state.replyToId
       });
-      closeModal('modal-file'); renderMessages(); renderChatList(); scrollToBottom();
+      closeModal('modal-file'); clearReply(); renderMessages(); renderChatList(); scrollToBottom();
 if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRoomsToCloud();
     }
 
@@ -3085,6 +3092,66 @@ if (typeof window.scheduleSaveRoomsToCloud === 'function') window.scheduleSaveRo
       document.addEventListener('focusout', function () { setTimeout(reset, 100); });
     })();
   </script>
+  <style>
+  .msg-row.show-actions .msg-actions { opacity: 1; pointer-events: auto; }
+  .msg-row { touch-action: pan-y; }
+  .zl-status { display:inline-flex; align-items:center; gap:3px; margin:4px 2px 0 0; padding:1px 6px; border-radius:999px; font-size:9px; line-height:13px; background:#c3c7cd; color:#fff; }
+  html.fic-dark .zl-status { background:#4a4d52; color:#d0d2d6; }
+  .zl-flash { animation: zlflash 1.2s; }
+  @keyframes zlflash { 30% { filter: brightness(.82); } }
+</style>
+<script>
+  function replyLabel(t) {
+    if (t.type === 'image') return '[Hình ảnh] ' + (t.text || '');
+    if (t.type === 'file') return '[File] ' + t.fileName;
+    if (t.type === 'link') return '[Link] ' + (t.title || t.url || '');
+    if (t.type === 'card') return '[Danh thiếp] ' + t.name;
+    if (t.type === 'call') return t.callType === 'video' ? '[Cuộc gọi video]' : '[Cuộc gọi thoại]';
+    return t.text || '';
+  }
+  function statusBadge(m) {
+    var s = m.status || 'seen';
+    var label = s === 'unsent' ? 'Chưa gửi' : s === 'sent' ? 'Đã gửi' : 'Đã nhận';
+    var one = '<path d="M1 5.5l3 3L10 2"/>', two = one + '<path d="M7.5 8l.5.5L14 2"/>';
+    var icon = s === 'unsent' ? '' : '<svg width="' + (s === 'sent' ? 10 : 13) + '" height="9" viewBox="0 0 ' + (s === 'sent' ? 11 : 15) + ' 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (s === 'sent' ? one : two) + '</svg>';
+    return '<button type="button" class="zl-status" title="Bấm để đổi trạng thái" onclick="cycleMessageStatus(\'' + m.id + '\')">' + icon + label + '</button>';
+  }
+  (function () {
+    var box = document.getElementById('messages-container'), sx = 0, sy = 0, row = null, swiped = false;
+    box.addEventListener('touchstart', function (e) { row = e.target.closest('[data-mid]'); swiped = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (!row) return;
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      var on = Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5;
+      row.style.transform = on ? 'translateX(' + Math.max(-60, Math.min(60, dx)) + 'px)' : '';
+      swiped = on && Math.abs(dx) > 50;
+    }, { passive: true });
+    function end(e) { if (!row) return; row.style.transform = ''; if (swiped && e.type === 'touchend') setReply(row.dataset.mid); row = null; }
+    box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+    box.addEventListener('click', function (e) {
+      var q = e.target.closest('[data-goto]');
+      if (q) { var t = box.querySelector('[data-mid="' + q.dataset.goto + '"]'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('zl-flash'); setTimeout(function () { t.classList.remove('zl-flash'); }, 1300); } return; }
+      var r = e.target.closest('[data-mid]');
+      box.querySelectorAll('.show-actions').forEach(function (x) { if (x !== r) x.classList.remove('show-actions'); });
+      if (r && !e.target.closest('button, a')) r.classList.toggle('show-actions');
+    });
+  })();
+  function pickHtmlFile(e) {
+    var f = e.target.files[0]; if (!f) return;
+    document.getElementById('file-name-input').value = f.name;
+    document.getElementById('file-size-input').value = f.size < 1048576 ? (f.size / 1024).toFixed(2) + ' KB' : (f.size / 1048576).toFixed(2) + ' MB';
+    window.zlHtml = '';
+    if (f.size > 200 * 1024) return showToast('File trên 200 KB: chỉ hiện tên, không tải lại được');
+    f.text().then(function (t) { window.zlHtml = t; });
+  }
+  function downloadHtmlFile(id) {
+    var r = getRoom(state.activeRoomId), m = r && r.messages.find(function (x) { return x.id === id; });
+    if (!m || !m.fileContent) return showToast('Tin này không kèm nội dung file');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([m.fileContent], { type: 'text/html' }));
+    a.download = m.fileName; document.body.appendChild(a); a.click(); a.remove();
+  }
+</script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
