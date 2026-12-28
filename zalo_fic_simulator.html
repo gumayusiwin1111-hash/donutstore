@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Zalo">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#0194FB">
   <script>
     (function () {
@@ -262,10 +262,14 @@
     }
   </style>
   <style>
-    /* Khoảng cách tin nhắn: cùng người 5px, khác người 14px */
-    #messages-container > .msg-row + .msg-row { margin-top: 14px; }
-    #messages-container > .msg-row + .msg-row.same { margin-top: 5px; }
+    /* Khoảng cách tin nhắn: cùng người 3px, khác người 10px */
+    #messages-container > .msg-row + .msg-row { margin-top: 10px; }
+    #messages-container > .msg-row + .msg-row.same { margin-top: 3px; }
     #messages-container > .msg-row.reacted { margin-bottom: 9px; }
+  </style>
+  <style>
+    /* Đầu trang một màu đặc, trùng màu thanh giờ (giao diện tối giữ nguyên) */
+    html:not(.fic-dark) #phone-frame .zalo-header-grad { background: #0194FB !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
