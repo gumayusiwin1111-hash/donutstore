@@ -266,6 +266,12 @@
       #phone-frame { background: #fff !important; }
       html.fic-dark #phone-frame { background: #161616 !important; }
     }
+
+    /* Phần đáy: nền ngoài cùng màu thanh menu (trắng / xám đậm); chỉ nửa trên giữ màu đầu trang */
+    @media (display-mode: standalone) {
+      html:not(.fic-tall):not(.fic-dark) { background: #fff linear-gradient(#0194FB, #0194FB) top / 100% 50% no-repeat !important; }
+      html.fic-dark:not(.fic-tall) { background: #161616 linear-gradient(#212121, #212121) top / 100% 50% no-repeat !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-center justify-center lg:items-start lg:gap-8 p-0 sm:p-4 lg:p-6">
